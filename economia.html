@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistiche Economiche</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: #f7f9fc;
+      margin: 0;
+      color: #222;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* ============================
+       TOP BAR
+    ============================ */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #f0f4ff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #d6dff5;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .topbar-left {
+      margin-right: auto;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2a44;
+    }
+
+    .topbar-button {
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #3a5ad9;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .topbar-button:hover { background: #2f4cc0; }
+
+    .topbar-select {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #3a5ad9;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* ============================
+       SIDEBAR
+    ============================ */
+
+    .sidebar {
+      border-right: 1px solid #d6dff5;
+      padding: 20px 16px 24px;
+      background: #eef2fb;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1f2a44;
+    }
+
+    .sidebar-section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7aa8;
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-nav { list-style: none; padding: 0; margin: 0; }
+    .sidebar-nav li { margin-bottom: 4px; }
+
+    .sidebar-link {
+      font-size: 13px;
+      color: #2c3a66;
+      text-decoration: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      display: block;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sidebar-link:hover {
+      background: #dce4ff;
+      color: #1f3fb0;
+    }
+
+    /* ============================
+       MAIN CONTENT
+    ============================ */
+
+    .main { padding: 0 28px 40px; }
+
+    .page-header { padding: 20px 0 10px; }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1f2a44;
+    }
+
+    .page-subtitle { font-size: 14px; color: #5a6a92; }
+
+    .section-block { margin-top: 34px; }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #1f2a44;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .chart-card {
+      background: #fff;
+      padding: 18px 18px 14px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1f2a44;
+    }
+
+    .chart-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3949ab;
+    }
+
+    .fonte {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6b7aa8;
+    }
+
+    .fonte a { color: #3956c4; text-decoration: none; }
+    .fonte a:hover { text-decoration: underline; }
+
+    .emu-line {
+      font-size: 12px;
+      color: #4a567a;
+      margin-top: 4px;
+    }
+
+    /* ============================
+       RISORSE FINALI
+    ============================ */
+
+    .resources-section {
+      margin-top: 50px;
+      padding: 20px 0 40px;
+      border-top: 1px solid #d6dff5;
+      text-align: center;
+    }
+
+    .resources-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #1f2a44;
+    }
+
+    .resources-grid-text {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .resources-grid-text a {
+      font-size: 14px;
+      color: #3a5ad9;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .resources-grid-text a:hover { text-decoration: underline; }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #d6dff5;
+      }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">Statistiche Economiche</div>
+
+    <button class="topbar-button" onclick="window.location.href='index.html'">
+      ⟵ Home
+    </button>
+
+    <select class="topbar-select" onchange="if(this.value) window.location.href=this.value;">
+      <option value="">Vai a…</option>
+      <option value="economia.html">Economia</option>
+      <option value="societa.html">Società</option>
+      <option value="tecnologia.html">Tecnologia</option>
+      <option value="ambiente.html">Ambiente</option>
+    </select>
+  </div>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Sezioni</div>
+
+      <div class="sidebar-section-label">Inflazione</div>
+      <ul class="sidebar-nav">
+        <li><a href="#inflation-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#inflation-wb" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">PIL</div>
+      <ul class="sidebar-nav">
+        <li><a href="#gdp-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#gdp-wb" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Disoccupazione</div>
+      <ul class="sidebar-nav">
+        <li><a href="#unemp-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#unemp-wb" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Industria</div>
+      <ul class="sidebar-nav">
+        <li><a href="#industry-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#industry-wb" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Bilancia commerciale</div>
+      <ul class="sidebar-nav">
+        <li><a href="#trade-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#trade-wb" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Mercati</div>
+      <ul class="sidebar-nav">
+        <li><a href="#markets" class="sidebar-link">Indici di Borsa</a></li>
+        <li><a href="#resources" class="sidebar-link">Risorse esterne</a></li>
+      </ul>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <div class="page-header">
+        <div class="page-title">Statistiche Economiche</div>
+        <div class="page-subtitle">
+          Confronto tra Europa e Paesi Extra‑UE (World Bank) e principali indici di mercato (Yahoo Finance).
+        </div>
+      </div>
+
+      <!-- ============================
+           INFLAZIONE
+      ============================ -->
+      <section class="section-block" id="inflation-eu">
+        <div class="section-title">Inflazione</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Inflazione — Europa</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="inflationEUChart"></canvas>
+
+            <div class="fonte" id="inflationEUFonte"></div>
+            <div class="fonte" id="inflationEUYear"></div>
+
+            <div class="emu-line">
+              Area Euro (media ponderata): <span id="inflationEMUValue"></span> %
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="inflation-wb">
+            <div class="chart-header">
+              <div class="chart-title">Inflazione — Paesi Extra‑UE</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="inflationWBChart"></canvas>
+
+            <div class="fonte" id="inflationWBFonte"></div>
+            <div class="fonte" id="inflationWBYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================
+           PIL
+      ============================ -->
+      <section class="section-block" id="gdp-eu">
+        <div class="section-title">PIL</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">PIL — Europa</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="gdpEUChart"></canvas>
+
+            <div class="fonte" id="gdpEUFonte"></div>
+            <div class="fonte" id="gdpEUYear"></div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="gdp-wb">
+            <div class="chart-header">
+              <div class="chart-title">PIL — Paesi Extra‑UE</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="gdpWBChart"></canvas>
+
+            <div class="fonte" id="gdpWBFonte"></div>
+            <div class="fonte" id="gdpWBYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================
+           DISOCCUPAZIONE
+      ============================ -->
+      <section class="section-block" id="unemp-eu">
+        <div class="section-title">Disoccupazione</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Disoccupazione — Europa</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="unemploymentEUChart"></canvas>
+
+            <div class="fonte" id="unemploymentEUFonte"></div>
+            <div class="fonte" id="unemploymentEUYear"></div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="unemp-wb">
+            <div class="chart-header">
+              <div class="chart-title">Disoccupazione — Paesi Extra‑UE</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="unemploymentWBChart"></canvas>
+
+            <div class="fonte" id="unemploymentWBFonte"></div>
+            <div class="fonte" id="unemploymentWBYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================
+           INDUSTRIA
+      ============================ -->
+      <section class="section-block" id="industry-eu">
+        <div class="section-title">Industria</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Industria — Europa</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="industryEUChart"></canvas>
+
+            <div class="fonte" id="industryEUFonte"></div>
+            <div class="fonte" id="industryEUYear"></div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="industry-wb">
+            <div class="chart-header">
+              <div class="chart-title">Industria — Paesi Extra‑UE</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="industryWBChart"></canvas>
+
+            <div class="fonte" id="industryWBFonte"></div>
+            <div class="fonte" id="industryWBYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================
+           BILANCIA COMMERCIALE
+      ============================ -->
+      <section class="section-block" id="trade-eu">
+        <div class="section-title">Bilancia commerciale</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Bilancia commerciale — Europa</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="tradeEUChart"></canvas>
+
+            <div class="fonte" id="tradeEUFonte"></div>
+            <div class="fonte" id="tradeEUYear"></div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="trade-wb">
+            <div class="chart-header">
+              <div class="chart-title">Bilancia commerciale — Paesi Extra‑UE</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="tradeWBChart"></canvas>
+
+            <div class="fonte" id="tradeWBFonte"></div>
+            <div class="fonte" id="tradeWBYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+            <!-- ============================
+           INDICI DI BORSA
+      ============================ -->
+      <section class="section-block" id="markets">
+        <div class="section-title">Indici di Borsa</div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">Principali Indici di Mercato</div>
+            <div class="chart-tag">Yahoo Finance</div>
+          </div>
+
+          <canvas id="marketChart"></canvas>
+
+          <div class="fonte" id="marketFonte"></div>
+        </div>
+      </section>
+
+      <!-- ============================
+           RISORSE FINALI
+      ============================ -->
+      <section class="resources-section" id="resources">
+        <h2 class="resources-title">Macro &amp; Statistiche</h2>
+        <div class="resources-grid-text">
+          <a href="https://tradingeconomics.com" target="_blank">TradingEconomics</a>
+          <a href="https://data.oecd.org" target="_blank">OECD Data</a>
+          <a href="https://ec.europa.eu/eurostat" target="_blank">Eurostat</a>
+          <a href="https://data.worldbank.org" target="_blank">World Bank Data</a>
+        </div>
+
+        <h2 class="resources-title" style="margin-top: 24px;">Mercati &amp; Indici</h2>
+        <div class="resources-grid-text">
+          <a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a>
+          <a href="https://www.investing.com" target="_blank">Investing.com</a>
+          <a href="https://www.marketwatch.com" target="_blank">MarketWatch</a>
+          <a href="https://www.bloomberg.com/markets" target="_blank">Bloomberg Markets</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================
+       SCRIPT JAVASCRIPT
+  ============================ -->
+  <script type="module">
+    import {
+      getInflationAnnual_EU,
+      getGDP_EU,
+      getUnemployment_EU,
+      getIndustry_EU,
+      getTrade_EU,
+      getInflation_WB,
+      getGDP_WB,
+      getUnemployment_WB,
+      getIndustry_WB,
+      getTrade_WB,
+      getMarketIndices
+    } from "./js/api.js";
+
+    /* ============================
+       GRADIENTI COLORI
+    ============================ */
+
+    function createGradientBlue(ctx) {
+      const g = ctx.createLinearGradient(0, 0, 0, 260);
+      g.addColorStop(0, "rgba(42, 109, 244, 0.9)");
+      g.addColorStop(1, "rgba(42, 109, 244, 0.15)");
+      return g;
+    }
+
+    function createGradientOrange(ctx) {
+      const g = ctx.createLinearGradient(0, 0, 0, 260);
+      g.addColorStop(0, "rgba(255, 140, 66, 0.9)");
+      g.addColorStop(1, "rgba(255, 140, 66, 0.15)");
+      return g;
+    }
+
+    /* ============================
+       FUNZIONE GENERICA PER GRAFICI
+    ============================ */
+
+    function createBarChart(ctx, labels, values, title, isPercent = false, isEU = true) {
+      const bg = isEU ? createGradientBlue(ctx) : createGradientOrange(ctx);
+      const border = isEU ? "#2a6df4" : "#ff8c42";
+
+      return new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: title,
+            data: values,
+            backgroundColor: bg,
+            borderColor: border,
+            borderWidth: 1.2,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          animation: { duration: 700, easing: "easeOutCubic" },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const v = ctx.parsed.y;
+                  if (v === null || v === undefined) return "n.d.";
+                  return isPercent ? `${v.toFixed(2)} %` : v.toLocaleString("it-IT");
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { size: 11 } } },
+            y: {
+              ticks: {
+                font: { size: 11 },
+                callback: v => isPercent ? v + " %" : v.toLocaleString("it-IT")
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* ============================
+       GRAFICO SPECIALE INFLAZIONE EU
+    ============================ */
+
+    let inflChartEU = null;
+
+    function updateInflationEUChart(data) {
+      const ctx = document.getElementById("inflationEUChart").getContext("2d");
+      if (inflChartEU) inflChartEU.destroy();
+
+      inflChartEU = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: "Inflazione annuale (YoY)",
+            data: data.values,
+            backgroundColor: createGradientBlue(ctx),
+            borderColor: "#2a6df4",
+            borderWidth: 1.2,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { callback: v => v + " %" } }
+          }
+        }
+      });
+    }
+
+    /* ============================
+       CARICAMENTO DATI
+    ============================ */
+
+    (async () => {
+
+      /* --- INFLAZIONE EU --- */
+      const inflEU = await getInflationAnnual_EU();
+      updateInflationEUChart(inflEU);
+      document.getElementById("inflationEUFonte").innerHTML =
+        `${inflEU.fonte} — <a href="${inflEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("inflationEUYear").textContent =
+        inflEU.year ? `Dati riferiti al: ${inflEU.year}` : "";
+      document.getElementById("inflationEMUValue").textContent =
+        inflEU.emuWeighted ? inflEU.emuWeighted.toFixed(2) : "n.d.";
+
+      /* --- INFLAZIONE EXTRA-UE --- */
+      const inflWB = await getInflation_WB();
+      createBarChart(
+        document.getElementById("inflationWBChart").getContext("2d"),
+        inflWB.labels,
+        inflWB.values,
+        "Inflazione — Extra‑UE",
+        true,
+        false
+      );
+      document.getElementById("inflationWBFonte").innerHTML =
+        `${inflWB.fonte} — <a href="${inflWB.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("inflationWBYear").textContent =
+        inflWB.year ? `Dati riferiti al: ${inflWB.year}` : "";
+
+      /* --- PIL EU --- */
+      const gdpEU = await getGDP_EU();
+      createBarChart(
+        document.getElementById("gdpEUChart").getContext("2d"),
+        gdpEU.labels,
+        gdpEU.values,
+        "PIL — Europa",
+        false,
+        true
+      );
+      document.getElementById("gdpEUFonte").innerHTML =
+        `${gdpEU.fonte} — <a href="${gdpEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("gdpEUYear").textContent =
+        gdpEU.year ? `Dati riferiti al: ${gdpEU.year}` : "";
+
+      /* --- PIL EXTRA-UE --- */
+      const gdpWB = await getGDP_WB();
+      createBarChart(
+        document.getElementById("gdpWBChart").getContext("2d"),
+        gdpWB.labels,
+        gdpWB.values,
+        "PIL — Extra‑UE",
+        false,
+        false
+      );
+      document.getElementById("gdpWBFonte").innerHTML =
+        `${gdpWB.fonte} — <a href="${gdpWB.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("gdpWBYear").textContent =
+        gdpWB.year ? `Dati riferiti al: ${gdpWB.year}` : "";
+
+      /* --- DISOCCUPAZIONE EU --- */
+      const unempEU = await getUnemployment_EU();
+      createBarChart(
+        document.getElementById("unemploymentEUChart").getContext("2d"),
+        unempEU.labels,
+        unempEU.values,
+        "Disoccupazione — Europa",
+        true,
+        true
+      );
+      document.getElementById("unemploymentEUFonte").innerHTML =
+        `${unempEU.fonte} — <a href="${unempEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("unemploymentEUYear").textContent =
+        unempEU.year ? `Dati riferiti al: ${unempEU.year}` : "";
+
+      /* --- DISOCCUPAZIONE EXTRA-UE --- */
+      const unempWB = await getUnemployment_WB();
+      createBarChart(
+        document.getElementById("unemploymentWBChart").getContext("2d"),
+        unempWB.labels,
+        unempWB.values,
+        "Disoccupazione — Extra‑UE",
+        true,
+        false
+      );
+      document.getElementById("unemploymentWBFonte").innerHTML =
+        `${unempWB.fonte} — <a href="${unempWB.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("unemploymentWBYear").textContent =
+        unempWB.year ? `Dati riferiti al: ${unempWB.year}` : "";
+
+      /* --- INDUSTRIA EU --- */
+      const indEU = await getIndustry_EU();
+      createBarChart(
+        document.getElementById("industryEUChart").getContext("2d"),
+        indEU.labels,
+        indEU.values,
+        "Industria — Europa",
+        true,
+        true
+      );
+      document.getElementById("industryEUFonte").innerHTML =
+        `${indEU.fonte} — <a href="${indEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("industryEUYear").textContent =
+        indEU.year ? `Dati riferiti al: ${indEU.year}` : "";
+
+      /* --- INDUSTRIA EXTRA-UE --- */
+      const indWB = await getIndustry_WB();
+      createBarChart(
+        document.getElementById("industryWBChart").getContext("2d"),
+        indWB.labels,
+        indWB.values,
+        "Industria — Extra‑UE",
+        true,
+        false
+      );
+      document.getElementById("industryWBFonte").innerHTML =
+        `${indWB.fonte} — <a href="${indWB.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("industryWBYear").textContent =
+        indWB.year ? `Dati riferiti al: ${indWB.year}` : "";
+
+      /* --- BILANCIA COMMERCIALE EU --- */
+      const tradeEU = await getTrade_EU();
+      createBarChart(
+        document.getElementById("tradeEUChart").getContext("2d"),
+        tradeEU.labels,
+        tradeEU.values,
+        "Bilancia commerciale — Europa",
+        true,
+        true
+      );
+      document.getElementById("tradeEUFonte").innerHTML =
+        `${tradeEU.fonte} — <a href="${tradeEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("tradeEUYear").textContent =
+        tradeEU.year ? `Dati riferiti al: ${tradeEU.year}` : "";
+
+      /* --- BILANCIA COMMERCIALE EXTRA-UE --- */
+      const tradeWB = await getTrade_WB();
+      createBarChart(
+        document.getElementById("tradeWBChart").getContext("2d"),
+        tradeWB.labels,
+        tradeWB.values,
+        "Bilancia commerciale — Extra‑UE",
+        true,
+        false
+      );
+      document.getElementById("tradeWBFonte").innerHTML =
+        `${tradeWB.fonte} — <a href="${tradeWB.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("tradeWBYear").textContent =
+        tradeWB.year ? `Dati riferiti al: ${tradeWB.year}` : "";
+
+      /* --- INDICI DI BORSA --- */
+      const market = await getMarketIndices();
+      createBarChart(
+        document.getElementById("marketChart").getContext("2d"),
+        market.labels,
+        market.values,
+        "Principali Indici",
+        false,
+        false
+      );
+      document.getElementById("marketFonte").innerHTML =
+        `${market.fonte} — <a href="${market.link}" target="_blank">Vai alla fonte dati</a>`;
+
+    })();
+  </script>
+
+</body>
+</html>

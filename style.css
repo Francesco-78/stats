@@ -1,0 +1,305 @@
+/*Stile elegante, minimal, Blu Polvere, responsive*/
+:root {
+  --blu-polvere: #6A8CAF;
+  --bg: #f5f7fa;
+  --text: #1f2937;
+  --card-bg: #ffffff;
+}
+
+body.dark {
+  --bg: #1f2937;
+  --text: #f3f4f6;
+  --card-bg: #374151;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 40px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--blu-polvere);
+}
+
+.theme-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* HERO */
+.hero {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  margin-bottom: 10px;
+}
+
+.hero p {
+  font-size: 18px;
+  opacity: 0.8;
+}
+
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 25px;
+  padding: 40px;
+}
+
+.card {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.card h3 {
+  margin-top: 0;
+  color: var(--blu-polvere);
+}
+
+
+/*navbar sticky, animazioni, layout*/
+/* VARIABILI */
+:root {
+  --blu-polvere: #6A8CAF;
+  --bg: #f5f7fa;
+  --text: #1f2937;
+  --card-bg: #ffffff;
+}
+
+body.dark {
+  --bg: #1f2937;
+  --text: #f3f4f6;
+  --card-bg: #374151;
+}
+
+/* BASE */
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 40px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: padding 0.3s ease;
+}
+
+.navbar.sticky.scrolled {
+  padding: 10px 40px;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--blu-polvere);
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 25px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+  color: var(--blu-polvere);
+}
+
+.theme-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* HEADER PAGINA */
+.page-header {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.page-header h1 {
+  font-size: 36px;
+  margin-bottom: 10px;
+  color: var(--blu-polvere);
+}
+
+.page-header p {
+  opacity: 0.8;
+}
+
+/* CONTENUTO */
+.content {
+  padding: 40px;
+}
+
+/* CARD */
+.card {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+  margin-bottom: 30px;
+}
+
+/*Footer elegante + animazioni + mobile + icone*/
+/* FOOTER */
+.footer {
+  margin-top: 40px;
+  padding: 20px 40px;
+  background: var(--card-bg);
+  border-top: 1px solid rgba(0,0,0,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.footer-logo {
+  font-weight: 600;
+  color: var(--blu-polvere);
+}
+
+.footer-right {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.footer-right a {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 14px;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.footer-right a:hover {
+  opacity: 1;
+}
+
+/* ANIMAZIONI */
+.fade-in {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MOBILE NAV + GRID */
+@media (max-width: 768px) {
+  .navbar {
+    padding: 14px 20px;
+  }
+
+  .nav-links {
+    display: none; /* versione semplice: solo logo + tema su mobile */
+  }
+
+  .content {
+    padding: 20px;
+  }
+
+  .footer {
+    padding: 20px;
+  }
+}
+
+/* Icone minimal... */
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-title .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--blu-polvere);
+}
+
+
+
+
+.inflation-toggle {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.inflation-toggle button {
+  padding: 8px 16px;
+  border: none;
+  background: #ddd;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.inflation-toggle button.active {
+  background: #2a6df4;
+  color: white;
+  transform: translateY(-1px);
+}
+

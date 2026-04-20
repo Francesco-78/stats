@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistiche Sociali</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      background: #f7f9fc;
+      margin: 0;
+      color: #222;
+    }
+
+    /* LOADER GLOBALE */
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(244, 241, 234, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .loader-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-text {
+      font-size: 14px;
+      color: #5b5245;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .loader-bar {
+      width: 220px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e0d7c9;
+      overflow: hidden;
+    }
+
+    .loader-bar-inner {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #8c7f6b, #c2a97a);
+      transition: width 0.25s ease;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* TOP BAR (SABBIA CHIARA) */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #f4f1ea;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #d8d3c8;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .topbar-left {
+      margin-right: auto;
+      font-size: 20px;
+      font-weight: 600;
+      color: #3a352c;
+    }
+
+    .topbar-button {
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #8c7f6b;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .topbar-button:hover { background: #7b705f; }
+
+    .topbar-select {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #8c7f6b;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* SIDEBAR (SABBIA CHIARA) */
+
+    .sidebar {
+      border-right: 1px solid #d8d3c8;
+      padding: 20px 16px 24px;
+      background: #ece7df;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #3a352c;
+    }
+
+    .sidebar-section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6d6456;
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-nav { list-style: none; padding: 0; margin: 0; }
+    .sidebar-nav li { margin-bottom: 4px; }
+
+    .sidebar-link {
+      font-size: 13px;
+      color: #4a443a;
+      text-decoration: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      display: block;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sidebar-link:hover {
+      background: #dcd6cc;
+      color: #3a352c;
+    }
+
+    /* MAIN CONTENT */
+
+    .main { padding: 0 28px 40px; }
+
+    .page-header { padding: 20px 0 10px; }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #3a352c;
+    }
+
+    .page-subtitle { font-size: 14px; color: #6d6456; }
+
+    .section-block { margin-top: 34px; }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #3a352c;
+    }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .chart-card {
+      background: #fff;
+      padding: 18px 18px 14px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #3a352c;
+    }
+
+    .chart-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f4f1ea;
+      color: #6d6456;
+    }
+
+    .fonte {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6d6456;
+    }
+
+    .fonte a { color: #8c7f6b; text-decoration: none; }
+    .fonte a:hover { text-decoration: underline; }
+
+    .total-line {
+      font-size: 12px;
+      color: #4a443a;
+      margin-top: 4px;
+    }
+
+    /* RISORSE CENTRATE */
+
+    .resources-section {
+      margin-top: 48px;
+      padding: 32px 0 40px;
+      text-align: center;
+    }
+
+    .resources-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #3a352c;
+      margin-bottom: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .resources-grid-text {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 14px 26px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .resources-grid-text a {
+      font-size: 13px;
+      color: #8c7f6b;
+      text-decoration: none;
+      padding: 4px 0;
+    }
+
+    .resources-grid-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #d8d3c8;
+      }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADER GLOBALE -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-text">Caricamento dati sociali…</div>
+    <div class="loader-bar">
+      <div class="loader-bar-inner" id="loaderBarInner"></div>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">Statistiche Sociali</div>
+
+    <button class="topbar-button" onclick="window.location.href='index.html'">
+      ⟵ Home
+    </button>
+
+    <select class="topbar-select" onchange="if(this.value) window.location.href=this.value;">
+      <option value="">Vai a…</option>
+      <option value="economia.html">Economia</option>
+      <option value="societa.html">Società</option>
+      <option value="tecnologia.html">Tecnologia</option>
+      <option value="ambiente.html">Ambiente</option>
+    </select>
+  </div>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-title">Sezioni</div>
+
+      <div class="sidebar-section-label">Popolazione</div>
+      <ul class="sidebar-nav">
+        <li><a href="#pop-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#pop-extra" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Aspettativa di vita</div>
+      <ul class="sidebar-nav">
+        <li><a href="#life-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#life-extra" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Istruzione</div>
+      <ul class="sidebar-nav">
+        <li><a href="#edu-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#edu-extra" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Urbanizzazione</div>
+      <ul class="sidebar-nav">
+        <li><a href="#urb-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#urb-extra" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Fertilità</div>
+      <ul class="sidebar-nav">
+        <li><a href="#fert-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#fert-extra" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">PIL pro‑capite</div>
+      <ul class="sidebar-nav">
+        <li><a href="#gdp-eu" class="sidebar-link">Europa</a></li>
+        <li><a href="#gdp-extra" class="sidebar-link">Extra‑UE</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Sanità</div>
+      <ul class="sidebar-nav">
+        <li><a href="#health-public-eu" class="sidebar-link">Spesa pubblica</a></li>
+        <li><a href="#health-total-eu" class="sidebar-link">Spesa totale</a></li>
+        <li><a href="#health-beds-eu" class="sidebar-link">Posti letto</a></li>
+      </ul>
+
+      <div class="sidebar-section-label">Risorse</div>
+      <ul class="sidebar-nav">
+        <li><a href="#resources" class="sidebar-link">Fonti esterne</a></li>
+      </ul>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <div class="page-header">
+        <div class="page-title">Statistiche Sociali</div>
+        <div class="page-subtitle">
+          Confronto tra Europa (27 paesi) e principali paesi extra‑UE (13 paesi).
+        </div>
+      </div>
+
+      <!-- POPOLAZIONE -->
+      <section class="section-block" id="pop-eu">
+        <div class="section-title">Popolazione</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Popolazione — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="popEUChart"></canvas>
+
+            <div class="fonte" id="popEUFonte"></div>
+            <div class="fonte" id="popEUYear"></div>
+
+            <div class="total-line">
+              Popolazione totale EU: <span id="popEUTotal"></span>
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="pop-extra">
+            <div class="chart-header">
+              <div class="chart-title">Popolazione — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="popExtraChart"></canvas>
+
+            <div class="fonte" id="popExtraFonte"></div>
+            <div class="fonte" id="popExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+            <!-- ASPETTATIVA DI VITA -->
+      <section class="section-block" id="life-eu">
+        <div class="section-title">Aspettativa di vita</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Aspettativa di vita — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="lifeEUChart"></canvas>
+
+            <div class="fonte" id="lifeEUFonte"></div>
+            <div class="fonte" id="lifeEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="lifeEUAvg"></span> anni
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="life-extra">
+            <div class="chart-header">
+              <div class="chart-title">Aspettativa di vita — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="lifeExtraChart"></canvas>
+
+            <div class="fonte" id="lifeExtraFonte"></div>
+            <div class="fonte" id="lifeExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ISTRUZIONE -->
+      <section class="section-block" id="edu-eu">
+        <div class="section-title">Istruzione (Tertiary Enrollment)</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Istruzione — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="eduEUChart"></canvas>
+
+            <div class="fonte" id="eduEUFonte"></div>
+            <div class="fonte" id="eduEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="eduEUAvg"></span> %
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="edu-extra">
+            <div class="chart-header">
+              <div class="chart-title">Istruzione — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="eduExtraChart"></canvas>
+
+            <div class="fonte" id="eduExtraFonte"></div>
+            <div class="fonte" id="eduExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- URBANIZZAZIONE -->
+      <section class="section-block" id="urb-eu">
+        <div class="section-title">Urbanizzazione</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Urbanizzazione — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="urbEUChart"></canvas>
+
+            <div class="fonte" id="urbEUFonte"></div>
+            <div class="fonte" id="urbEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="urbEUAvg"></span> %
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="urb-extra">
+            <div class="chart-header">
+              <div class="chart-title">Urbanizzazione — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="urbExtraChart"></canvas>
+
+            <div class="fonte" id="urbExtraFonte"></div>
+            <div class="fonte" id="urbExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FERTILITÀ -->
+      <section class="section-block" id="fert-eu">
+        <div class="section-title">Fertilità</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Fertilità — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="fertEUChart"></canvas>
+
+            <div class="fonte" id="fertEUFonte"></div>
+            <div class="fonte" id="fertEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="fertEUAvg"></span>
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="fert-extra">
+            <div class="chart-header">
+              <div class="chart-title">Fertilità — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="fertExtraChart"></canvas>
+
+            <div class="fonte" id="fertExtraFonte"></div>
+            <div class="fonte" id="fertExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- PIL PRO-CAPITE -->
+      <section class="section-block" id="gdp-eu">
+        <div class="section-title">PIL pro‑capite</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">PIL pro‑capite — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="gdpEUChart"></canvas>
+
+            <div class="fonte" id="gdpEUFonte"></div>
+            <div class="fonte" id="gdpEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="gdpEUAvg"></span> USD
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="gdp-extra">
+            <div class="chart-header">
+              <div class="chart-title">PIL pro‑capite — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="gdpExtraChart"></canvas>
+
+            <div class="fonte" id="gdpExtraFonte"></div>
+            <div class="fonte" id="gdpExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SANITÀ — SPESA PUBBLICA -->
+      <section class="section-block" id="health-public-eu">
+        <div class="section-title">Assistenza sanitaria — Spesa pubblica pro‑capite</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Spesa sanitaria pubblica — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="healthPublicEUChart"></canvas>
+
+            <div class="fonte" id="healthPublicEUFonte"></div>
+            <div class="fonte" id="healthPublicEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="healthPublicEUAvg"></span> USD
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="health-public-extra">
+            <div class="chart-header">
+              <div class="chart-title">Spesa sanitaria pubblica — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="healthPublicExtraChart"></canvas>
+
+            <div class="fonte" id="healthPublicExtraFonte"></div>
+            <div class="fonte" id="healthPublicExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SANITÀ — SPESA TOTALE -->
+      <section class="section-block" id="health-total-eu">
+        <div class="section-title">Assistenza sanitaria — Spesa totale pro‑capite</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Spesa sanitaria totale — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="healthTotalEUChart"></canvas>
+
+            <div class="fonte" id="healthTotalEUFonte"></div>
+            <div class="fonte" id="healthTotalEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="healthTotalEUAvg"></span> USD
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="health-total-extra">
+            <div class="chart-header">
+              <div class="chart-title">Spesa sanitaria totale — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="healthTotalExtraChart"></canvas>
+
+            <div class="fonte" id="healthTotalExtraFonte"></div>
+            <div class="fonte" id="healthTotalExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SANITÀ — POSTI LETTO -->
+      <section class="section-block" id="health-beds-eu">
+        <div class="section-title">Assistenza sanitaria — Posti letto ospedalieri</div>
+
+        <div class="charts-row">
+
+          <!-- EU -->
+          <div class="chart-card">
+            <div class="chart-header">
+              <div class="chart-title">Posti letto ospedalieri — Europa (27)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="healthBedsEUChart"></canvas>
+
+            <div class="fonte" id="healthBedsEUFonte"></div>
+            <div class="fonte" id="healthBedsEUYear"></div>
+
+            <div class="total-line">
+              Media EU: <span id="healthBedsEUAvg"></span> per 1.000 abitanti
+            </div>
+          </div>
+
+          <!-- EXTRA-UE -->
+          <div class="chart-card" id="health-beds-extra">
+            <div class="chart-header">
+              <div class="chart-title">Posti letto ospedalieri — Paesi Extra‑UE (13)</div>
+              <div class="chart-tag">World Bank</div>
+            </div>
+
+            <canvas id="healthBedsExtraChart"></canvas>
+
+            <div class="fonte" id="healthBedsExtraFonte"></div>
+            <div class="fonte" id="healthBedsExtraYear"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RISORSE FINALI -->
+      <section class="resources-section" id="resources">
+        <h2 class="resources-title">Fonti e Risorse</h2>
+
+        <div class="resources-grid-text">
+          <a href="https://data.un.org" target="_blank">UN Data</a>
+          <a href="https://data.worldbank.org" target="_blank">World Bank Social Indicators</a>
+          <a href="https://data.oecd.org" target="_blank">OECD Social Data</a>
+          <a href="https://ec.europa.eu/eurostat" target="_blank">Eurostat Social Indicators</a>
+          <a href="https://www.istat.it" target="_blank">ISTAT</a>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      getPopulationEU,
+      getPopulationExtra,
+      getLifeEU,
+      getLifeExtra,
+      getEducationEU,
+      getEducationExtra,
+      getUrbanEU,
+      getUrbanExtra,
+      getFertEU,
+      getFertExtra,
+      getGDPEU,
+      getGDPExtra,
+      getHealthPublicEU,
+      getHealthPublicExtra,
+      getHealthTotalEU,
+      getHealthTotalExtra,
+      getHealthBedsEU,
+      getHealthBedsExtra
+    } from "./js/api_societa.js";
+
+    /* LOADER */
+
+    const TOTAL_TASKS = 18;
+    let completedTasks = 0;
+
+    function updateLoader() {
+      completedTasks++;
+      const perc = Math.min(100, (completedTasks / TOTAL_TASKS) * 100);
+      const bar = document.getElementById("loaderBarInner");
+      if (bar) bar.style.width = perc + "%";
+
+      if (completedTasks >= TOTAL_TASKS) {
+        const overlay = document.getElementById("loaderOverlay");
+        if (overlay) {
+          setTimeout(() => {
+            overlay.classList.add("hidden");
+          }, 400);
+        }
+      }
+    }
+
+    /* GRADIENTI */
+
+    function gradientBlue(ctx) {
+      const g = ctx.createLinearGradient(0, 0, 0, 260);
+      g.addColorStop(0, "rgba(42, 109, 244, 0.9)");
+      g.addColorStop(1, "rgba(42, 109, 244, 0.15)");
+      return g;
+    }
+
+    function gradientOrange(ctx) {
+      const g = ctx.createLinearGradient(0, 0, 0, 260);
+      g.addColorStop(0, "rgba(255, 140, 66, 0.9)");
+      g.addColorStop(1, "rgba(255, 140, 66, 0.15)");
+      return g;
+    }
+
+    /* CREAZIONE GRAFICO CON LINEA MEDIA EU */
+
+    function createChart(ctx, labels, values, title, { isPercent = false, isEU = true, avg = null } = {}) {
+      const bg = isEU ? gradientBlue(ctx) : gradientOrange(ctx);
+      const border = isEU ? "#2a6df4" : "#ff8c42";
+
+      const options = {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: c => {
+                const v = c.parsed.y;
+                if (v == null) return "n.d.";
+                if (isPercent) return `${v.toFixed(2)} %`;
+                return v.toLocaleString("it-IT");
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            ticks: {
+              callback: v => isPercent ? v + " %" : v.toLocaleString("it-IT")
+            }
+          }
+        }
+      };
+
+      if (isEU && avg != null) {
+        options.plugins.annotation = {
+          annotations: {
+            mediaEU: {
+              type: "line",
+              yMin: avg,
+              yMax: avg,
+              borderColor: "#5b5245",
+              borderWidth: 1.2,
+              borderDash: [6, 6],
+              label: {
+                enabled: true,
+                content: `Media EU: ${isPercent ? avg.toFixed(2) + " %" : avg.toFixed(2)}`,
+                position: "end",
+                backgroundColor: "rgba(244, 241, 234, 0.9)",
+                color: "#3a352c",
+                font: { size: 10 }
+              }
+            }
+          }
+        };
+      }
+
+      return new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            label: title,
+            data: values,
+            backgroundColor: bg,
+            borderColor: border,
+            borderWidth: 1.2,
+            borderRadius: 6
+          }]
+        },
+        options
+      });
+    }
+
+    /* CARICAMENTO DATI */
+
+    (async () => {
+      /* POPOLAZIONE */
+      const popEU = await getPopulationEU();
+      createChart(
+        document.getElementById("popEUChart").getContext("2d"),
+        popEU.labels, popEU.values, "Popolazione — EU",
+        { isPercent: false, isEU: true, avg: popEU.avg }
+      );
+      document.getElementById("popEUFonte").innerHTML =
+        `${popEU.fonte} — <a href="${popEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("popEUYear").textContent =
+        popEU.year ? `Dati riferiti al: ${popEU.year}` : "";
+      document.getElementById("popEUTotal").textContent =
+        popEU.total ? popEU.total.toLocaleString("it-IT") : "n.d.";
+      updateLoader();
+
+      const popExtra = await getPopulationExtra();
+      createChart(
+        document.getElementById("popExtraChart").getContext("2d"),
+        popExtra.labels, popExtra.values, "Popolazione — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("popExtraFonte").innerHTML =
+        `${popExtra.fonte} — <a href="${popExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("popExtraYear").textContent =
+        popExtra.year ? `Dati riferiti al: ${popExtra.year}` : "";
+      updateLoader();
+
+      /* ASPETTATIVA DI VITA */
+      const lifeEU = await getLifeEU();
+      createChart(
+        document.getElementById("lifeEUChart").getContext("2d"),
+        lifeEU.labels, lifeEU.values, "Aspettativa di vita — EU",
+        { isPercent: false, isEU: true, avg: lifeEU.avg }
+      );
+      document.getElementById("lifeEUFonte").innerHTML =
+        `${lifeEU.fonte} — <a href="${lifeEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("lifeEUYear").textContent =
+        lifeEU.year ? `Dati riferiti al: ${lifeEU.year}` : "";
+      document.getElementById("lifeEUAvg").textContent =
+        lifeEU.avg ? lifeEU.avg.toFixed(2) : "n.d.";
+      updateLoader();
+
+      const lifeExtra = await getLifeExtra();
+      createChart(
+        document.getElementById("lifeExtraChart").getContext("2d"),
+        lifeExtra.labels, lifeExtra.values, "Aspettativa di vita — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("lifeExtraFonte").innerHTML =
+        `${lifeExtra.fonte} — <a href="${lifeExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("lifeExtraYear").textContent =
+        lifeExtra.year ? `Dati riferiti al: ${lifeExtra.year}` : "";
+      updateLoader();
+
+      /* ISTRUZIONE */
+      const eduEU = await getEducationEU();
+      createChart(
+        document.getElementById("eduEUChart").getContext("2d"),
+        eduEU.labels, eduEU.values, "Istruzione — EU",
+        { isPercent: true, isEU: true, avg: eduEU.avg }
+      );
+      document.getElementById("eduEUFonte").innerHTML =
+        `${eduEU.fonte} — <a href="${eduEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("eduEUYear").textContent =
+        eduEU.year ? `Dati riferiti al: ${eduEU.year}` : "";
+      document.getElementById("eduEUAvg").textContent =
+        eduEU.avg ? eduEU.avg.toFixed(2) : "n.d.";
+      updateLoader();
+
+      const eduExtra = await getEducationExtra();
+      createChart(
+        document.getElementById("eduExtraChart").getContext("2d"),
+        eduExtra.labels, eduExtra.values, "Istruzione — Extra‑UE",
+        { isPercent: true, isEU: false }
+      );
+      document.getElementById("eduExtraFonte").innerHTML =
+        `${eduExtra.fonte} — <a href="${eduExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("eduExtraYear").textContent =
+        eduExtra.year ? `Dati riferiti al: ${eduExtra.year}` : "";
+      updateLoader();
+
+      /* URBANIZZAZIONE */
+      const urbEU = await getUrbanEU();
+      createChart(
+        document.getElementById("urbEUChart").getContext("2d"),
+        urbEU.labels, urbEU.values, "Urbanizzazione — EU",
+        { isPercent: true, isEU: true, avg: urbEU.avg }
+      );
+      document.getElementById("urbEUFonte").innerHTML =
+        `${urbEU.fonte} — <a href="${urbEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("urbEUYear").textContent =
+        urbEU.year ? `Dati riferiti al: ${urbEU.year}` : "";
+      document.getElementById("urbEUAvg").textContent =
+        urbEU.avg ? urbEU.avg.toFixed(2) : "n.d.";
+      updateLoader();
+
+      const urbExtra = await getUrbanExtra();
+      createChart(
+        document.getElementById("urbExtraChart").getContext("2d"),
+        urbExtra.labels, urbExtra.values, "Urbanizzazione — Extra‑UE",
+        { isPercent: true, isEU: false }
+      );
+      document.getElementById("urbExtraFonte").innerHTML =
+        `${urbExtra.fonte} — <a href="${urbExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("urbExtraYear").textContent =
+        urbExtra.year ? `Dati riferiti al: ${urbExtra.year}` : "";
+      updateLoader();
+
+      /* FERTILITÀ */
+      const fertEU = await getFertEU();
+      createChart(
+        document.getElementById("fertEUChart").getContext("2d"),
+        fertEU.labels, fertEU.values, "Fertilità — EU",
+        { isPercent: false, isEU: true, avg: fertEU.avg }
+      );
+      document.getElementById("fertEUFonte").innerHTML =
+        `${fertEU.fonte} — <a href="${fertEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("fertEUYear").textContent =
+        fertEU.year ? `Dati riferiti al: ${fertEU.year}` : "";
+      document.getElementById("fertEUAvg").textContent =
+        fertEU.avg ? fertEU.avg.toFixed(2) : "n.d.";
+      updateLoader();
+
+      const fertExtra = await getFertExtra();
+      createChart(
+        document.getElementById("fertExtraChart").getContext("2d"),
+        fertExtra.labels, fertExtra.values, "Fertilità — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("fertExtraFonte").innerHTML =
+        `${fertExtra.fonte} — <a href="${fertExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("fertExtraYear").textContent =
+        fertExtra.year ? `Dati riferiti al: ${fertExtra.year}` : "";
+      updateLoader();
+
+      /* PIL PRO-CAPITE */
+      const gdpEU = await getGDPEU();
+      createChart(
+        document.getElementById("gdpEUChart").getContext("2d"),
+        gdpEU.labels, gdpEU.values, "PIL pro‑capite — EU",
+        { isPercent: false, isEU: true, avg: gdpEU.avg }
+      );
+      document.getElementById("gdpEUFonte").innerHTML =
+        `${gdpEU.fonte} — <a href="${gdpEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("gdpEUYear").textContent =
+        gdpEU.year ? `Dati riferiti al: ${gdpEU.year}` : "";
+      document.getElementById("gdpEUAvg").textContent =
+        gdpEU.avg ? gdpEU.avg.toLocaleString("it-IT") : "n.d.";
+      updateLoader();
+
+      const gdpExtra = await getGDPExtra();
+      createChart(
+        document.getElementById("gdpExtraChart").getContext("2d"),
+        gdpExtra.labels, gdpExtra.values, "PIL pro‑capite — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("gdpExtraFonte").innerHTML =
+        `${gdpExtra.fonte} — <a href="${gdpExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("gdpExtraYear").textContent =
+        gdpExtra.year ? `Dati riferiti al: ${gdpExtra.year}` : "";
+      updateLoader();
+
+      /* SANITÀ — SPESA PUBBLICA */
+      const hPubEU = await getHealthPublicEU();
+      createChart(
+        document.getElementById("healthPublicEUChart").getContext("2d"),
+        hPubEU.labels, hPubEU.values, "Spesa sanitaria pubblica — EU",
+        { isPercent: false, isEU: true, avg: hPubEU.avg }
+      );
+      document.getElementById("healthPublicEUFonte").innerHTML =
+        `${hPubEU.fonte} — <a href="${hPubEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("healthPublicEUYear").textContent =
+        hPubEU.year ? `Dati riferiti al: ${hPubEU.year}` : "";
+      document.getElementById("healthPublicEUAvg").textContent =
+        hPubEU.avg ? hPubEU.avg.toLocaleString("it-IT") : "n.d.";
+      updateLoader();
+
+      const hPubExtra = await getHealthPublicExtra();
+      createChart(
+        document.getElementById("healthPublicExtraChart").getContext("2d"),
+        hPubExtra.labels, hPubExtra.values, "Spesa sanitaria pubblica — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("healthPublicExtraFonte").innerHTML =
+        `${hPubExtra.fonte} — <a href="${hPubExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("healthPublicExtraYear").textContent =
+        hPubExtra.year ? `Dati riferiti al: ${hPubExtra.year}` : "";
+      updateLoader();
+
+      /* SANITÀ — SPESA TOTALE */
+      const hTotEU = await getHealthTotalEU();
+      createChart(
+        document.getElementById("healthTotalEUChart").getContext("2d"),
+        hTotEU.labels, hTotEU.values, "Spesa sanitaria totale — EU",
+        { isPercent: false, isEU: true, avg: hTotEU.avg }
+      );
+      document.getElementById("healthTotalEUFonte").innerHTML =
+        `${hTotEU.fonte} — <a href="${hTotEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("healthTotalEUYear").textContent =
+        hTotEU.year ? `Dati riferiti al: ${hTotEU.year}` : "";
+      document.getElementById("healthTotalEUAvg").textContent =
+        hTotEU.avg ? hTotEU.avg.toLocaleString("it-IT") : "n.d.";
+      updateLoader();
+
+      const hTotExtra = await getHealthTotalExtra();
+      createChart(
+        document.getElementById("healthTotalExtraChart").getContext("2d"),
+        hTotExtra.labels, hTotExtra.values, "Spesa sanitaria totale — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("healthTotalExtraFonte").innerHTML =
+        `${hTotExtra.fonte} — <a href="${hTotExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("healthTotalExtraYear").textContent =
+        hTotExtra.year ? `Dati riferiti al: ${hTotExtra.year}` : "";
+      updateLoader();
+
+      /* SANITÀ — POSTI LETTO */
+      const hBedsEU = await getHealthBedsEU();
+      createChart(
+        document.getElementById("healthBedsEUChart").getContext("2d"),
+        hBedsEU.labels, hBedsEU.values, "Posti letto ospedalieri — EU",
+        { isPercent: false, isEU: true, avg: hBedsEU.avg }
+      );
+      document.getElementById("healthBedsEUFonte").innerHTML =
+        `${hBedsEU.fonte} — <a href="${hBedsEU.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("healthBedsEUYear").textContent =
+        hBedsEU.year ? `Dati riferiti al: ${hBedsEU.year}` : "";
+      document.getElementById("healthBedsEUAvg").textContent =
+        hBedsEU.avg ? hBedsEU.avg.toFixed(2) : "n.d.";
+      updateLoader();
+
+      const hBedsExtra = await getHealthBedsExtra();
+      createChart(
+        document.getElementById("healthBedsExtraChart").getContext("2d"),
+        hBedsExtra.labels, hBedsExtra.values, "Posti letto ospedalieri — Extra‑UE",
+        { isPercent: false, isEU: false }
+      );
+      document.getElementById("healthBedsExtraFonte").innerHTML =
+        `${hBedsExtra.fonte} — <a href="${hBedsExtra.link}" target="_blank">Vai alla fonte dati</a>`;
+      document.getElementById("healthBedsExtraYear").textContent =
+        hBedsExtra.year ? `Dati riferiti al: ${hBedsExtra.year}` : "";
+      updateLoader();
+
+    })();
+  </script>
+
+</body>
+</html>
